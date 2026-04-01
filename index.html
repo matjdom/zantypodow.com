@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Darwin to Perth Road Trip</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --paper: rgba(255, 250, 242, 0.92);
+      --ink: #1f1a17;
+      --muted: #685d55;
+      --accent: #d0642f;
+      --accent-dark: #8c3d17;
+      --line: rgba(31, 26, 23, 0.12);
+      --shadow: 0 20px 50px rgba(53, 36, 25, 0.14);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(208, 100, 47, 0.28), transparent 28rem),
+        radial-gradient(circle at top right, rgba(226, 184, 87, 0.24), transparent 24rem),
+        linear-gradient(180deg, #efe4d2 0%, #f6f2ea 30%, #f2eee7 100%);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2rem 0 4rem;
+    }
+
+    .hero {
+      padding: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: calc(var(--radius) + 10px);
+      background:
+        linear-gradient(135deg, rgba(255, 248, 238, 0.95), rgba(255, 244, 227, 0.84)),
+        #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -4rem -4rem auto;
+      width: 18rem;
+      height: 18rem;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(208, 100, 47, 0.16), transparent 70%);
+    }
+
+    .eyebrow {
+      margin: 0 0 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font: 600 0.8rem/1.2 Arial, sans-serif;
+      color: var(--accent-dark);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 12ch;
+      font-size: clamp(2.8rem, 7vw, 5.8rem);
+      line-height: 0.95;
+      font-weight: 700;
+    }
+
+    .lead {
+      max-width: 50rem;
+      margin: 1rem 0 0;
+      font-size: 1.08rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .hero-grid,
+    .stats,
+    .cards {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .hero-grid {
+      grid-template-columns: 1.5fr 1fr;
+      align-items: end;
+      gap: 2rem;
+    }
+
+    .stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 1.5rem;
+    }
+
+    .stat {
+      padding: 1rem 1.1rem;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(31, 26, 23, 0.08);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3rem;
+      padding: 0.85rem 1.15rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      text-decoration: none;
+      font: 600 0.95rem/1 Arial, sans-serif;
+      transition: transform 150ms ease, background 150ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .button.secondary {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(31, 26, 23, 0.12);
+    }
+
+    .section-title {
+      margin: 2.2rem 0 1rem;
+      font-size: 1.85rem;
+    }
+
+    .route-panel {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 1rem;
+      margin-top: 1.5rem;
+      align-items: stretch;
+    }
+
+    .route-list {
+      padding: 1rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(31, 26, 23, 0.08);
+      max-height: 34rem;
+      overflow: auto;
+    }
+
+    .route-item {
+      width: 100%;
+      padding: 0.85rem 0.9rem;
+      margin: 0 0 0.7rem;
+      border: 1px solid rgba(31, 26, 23, 0.08);
+      border-radius: 16px;
+      background: rgba(255, 248, 238, 0.85);
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+
+    .route-item:hover,
+    .route-item.active {
+      transform: translateY(-1px);
+      border-color: rgba(208, 100, 47, 0.4);
+      background: rgba(255, 238, 226, 0.95);
+    }
+
+    .route-item strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      font: 600 0.95rem/1.3 Arial, sans-serif;
+    }
+
+    .route-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    .route-map {
+      padding: 1rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(31, 26, 23, 0.08);
+      box-shadow: 0 10px 30px rgba(53, 36, 25, 0.08);
+    }
+
+    .route-caption {
+      margin: 0 0 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .route-map-frame {
+      width: 100%;
+      height: 34rem;
+      border: 0;
+      border-radius: 18px;
+      background: #ddd4c5;
+    }
+
+    .cards {
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.1rem;
+      border-radius: var(--radius);
+      background: var(--paper);
+      border: 1px solid rgba(31, 26, 23, 0.08);
+      box-shadow: 0 10px 30px rgba(53, 36, 25, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: baseline;
+    }
+
+    .day {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .date {
+      margin: 0;
+      color: var(--muted);
+      font: 600 0.86rem/1.3 Arial, sans-serif;
+    }
+
+    .destination {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .summary {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      padding: 0.38rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(208, 100, 47, 0.1);
+      color: var(--accent-dark);
+      font: 600 0.8rem/1 Arial, sans-serif;
+    }
+
+    iframe {
+      width: 100%;
+      height: 240px;
+      border: 0;
+      border-radius: 18px;
+      background: #ddd4c5;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .notes {
+      margin-top: 2rem;
+      padding: 1.1rem 1.2rem;
+      border-radius: var(--radius);
+      background: rgba(255, 248, 238, 0.88);
+      border: 1px solid rgba(31, 26, 23, 0.08);
+    }
+
+    .notes p,
+    .notes li {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    ul {
+      margin: 0.6rem 0 0;
+      padding-left: 1.25rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    figure {
+      margin: 0;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: rgba(255, 250, 242, 0.92);
+      border: 1px solid rgba(31, 26, 23, 0.08);
+      box-shadow: 0 10px 30px rgba(53, 36, 25, 0.08);
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      background: #ddd4c5;
+    }
+
+    figcaption {
+      padding: 0.8rem 0.9rem 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 840px) {
+      .hero-grid,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .route-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .page {
+        width: min(100% - 1rem, 1180px);
+      }
+
+      .hero {
+        padding: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">Road Trip Planner</p>
+          <h1>Darwin to Perth</h1>
+          <p class="lead">
+            A map-first view of the itinerary from the Word document, organized day by day with key overnight stops,
+            sightseeing notes, and direct Google Maps links for each driving leg.
+          </p>
+          <div class="stats">
+            <div class="stat">
+              <strong>16 days</strong>
+              <span>3 April to 18 April</span>
+            </div>
+            <div class="stat">
+              <strong>Darwin to Perth</strong>
+              <span>Camper route across NT and WA</span>
+            </div>
+            <div class="stat">
+              <strong>Map by stop</strong>
+              <span>Embeds plus directions links</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a class="button primary" target="_blank" rel="noreferrer"
+            href="https://www.google.com/maps/dir/?api=1&origin=Darwin+NT&destination=Perth+WA&travelmode=driving&waypoints=Edith+River+NT%7CLake+Argyle+WA%7CHalls+Creek+WA%7CBroome+WA%7CPort+Hedland+WA%7CKarijini+National+Park+WA%7CPoint+Samson+WA%7CCoral+Bay+WA%7CMonkey+Mia+WA%7CPort+Gregory+WA%7CSwan+Valley+WA">
+            Open Full Route
+          </a>
+          <a class="button secondary" target="_blank" rel="noreferrer"
+            href="Darwin_Perth.docx">
+            Open Source Document
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Daily Route</h2>
+    <section class="route-panel">
+      <div class="route-list" id="routeList"></div>
+      <div class="route-map">
+        <p class="route-caption" id="routeCaption">
+          Full route overview from Darwin to Perth, including the main overnight stops from the itinerary.
+        </p>
+        <iframe
+          id="routeMap"
+          class="route-map-frame"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src=""
+          title="Trip route map">
+        </iframe>
+      </div>
+    </section>
+    <section class="cards" id="cards"></section>
+
+    <h2 class="section-title">Document Photos</h2>
+    <section class="gallery" id="gallery"></section>
+
+    <section class="notes">
+      <h2 class="section-title">Trip Notes</h2>
+      <ul>
+        <li>The page is based on the text extracted from <code>Darwin_Perth.docx</code>; a few place names were normalized where the document had typos.</li>
+        <li>Google Maps embeds show the destination area for each day. Use the directions buttons for actual turn-by-turn routing with waypoints.</li>
+        <li>Bookings still noted in the plan: Karijini Eco Retreat, Coral Bay stay and snorkelling, Monkey Mia excursion, Port Gregory caravan park, Swan Valley winery visits, and final Perth accommodation.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const googleMapsApiKey = "AIzaSyD66FSuZgIW6FkkEoymhbnJtx08X8scDz4";
+    const fullRouteUrl = "https://www.google.com/maps/dir/?api=1&origin=Darwin+NT&destination=Perth+WA&travelmode=driving&waypoints=Edith+River+NT%7CLake+Argyle+WA%7CHalls+Creek+WA%7CBroome+WA%7CPort+Hedland+WA%7CKarijini+National+Park+WA%7CPoint+Samson+WA%7CCoral+Bay+WA%7CMonkey+Mia+WA%7CPort+Gregory+WA%7CSwan+Valley+WA";
+
+    const days = [
+      {
+        day: "Day 1",
+        date: "3 April",
+        destination: "Darwin",
+        search: "Darwin City Hotel Darwin NT",
+        routeEmbed: "https://maps.google.com/maps?q=Darwin+City+Hotel+Darwin+NT&z=12&output=embed",
+        routeCaption: "Arrival day in Darwin with the first overnight stay at Darwin City Hotel.",
+        routeLabel: "Arrival in Darwin",
+        summary: "Arrival in Darwin at 14:30 and overnight in Darwin at Darwin City Hotel.",
+        tags: ["Arrival", "Hotel night"],
+        links: [
+          ["View in Google Maps", "https://www.google.com/maps/search/?api=1&query=Darwin+City+Hotel+Darwin+NT"]
+        ]
+      },
+      {
+        day: "Day 2",
+        date: "4 April",
+        destination: "Edith River",
+        search: "Edith River NT",
+        routeEmbed: "https://maps.google.com/maps?q=Darwin+NT+to+Edith+River+NT&z=7&output=embed",
+        routeCaption: "Camper pickup in Darwin, supplies shopping, then the first driving leg south toward Edith River.",
+        routeLabel: "Darwin to Edith River",
+        summary: "Pick up the campervan, do shopping in Darwin, then drive south toward Edith River for a free overnight stop if timing works.",
+        tags: ["Camper pickup", "Shopping", "Free camp"],
+        links: [
+          ["Drive Darwin to Edith River", "https://www.google.com/maps/dir/?api=1&origin=Darwin+NT&destination=Edith+River+NT&travelmode=driving"]
+        ]
+      },
+      {
+        day: "Day 3",
+        date: "5 April",
+        destination: "Lake Argyle",
+        search: "Discovery Resorts Lake Argyle WA",
+        routeEmbed: "https://maps.google.com/maps?q=Edith+River+NT+to+Discovery+Resorts+Lake+Argyle+WA&z=6&output=embed",
+        routeCaption: "Long driving day across the NT-WA border to Lake Argyle and Kununurra.",
+        routeLabel: "Edith River to Lake Argyle",
+        summary: "Drive about 553 km toward Kununurra and stay at Discovery Resorts Lake Argyle. Afternoon cruise on Lake Argyle at 14:30.",
+        tags: ["553 km", "Booked stay", "Lake cruise"],
+        links: [
+          ["Drive Edith River to Lake Argyle", "https://www.google.com/maps/dir/?api=1&origin=Edith+River+NT&destination=Discovery+Resorts+Lake+Argyle+WA&travelmode=driving"],
+          ["Open Lake Argyle Resort", "https://www.google.com/maps/search/?api=1&query=Discovery+Resorts+Lake+Argyle+WA"]
+        ]
+      },
+      {
+        day: "Day 4",
+        date: "6 April",
+        destination: "Mary Pool via Kununurra, Mirima, Warmun and Halls Creek",
+        search: "Mary Pool free camp WA",
+        routeEmbed: "https://maps.google.com/maps?q=Lake+Argyle+WA+to+Mary+Pool+WA&z=6&output=embed",
+        routeCaption: "A sightseeing-heavy leg through Kununurra, Mirima, Warmun and Halls Creek before the Mary Pool overnight stop.",
+        routeLabel: "Lake Argyle to Mary Pool",
+        summary: "Breakfast at Lily Creek Lagoon in Kununurra, short walk in Mirima National Park, stop at Warmun, China Wall near Halls Creek, then overnight at Mary Pool.",
+        tags: ["Sightseeing day", "2 km walk", "Free camp"],
+        links: [
+          ["Drive Lake Argyle to Mary Pool", "https://www.google.com/maps/dir/?api=1&origin=Discovery+Resorts+Lake+Argyle+WA&destination=Mary+Pool+WA&travelmode=driving&waypoints=Lily+Creek+Lagoon+Kununurra+WA%7CMirima+National+Park+WA%7CWarmun+WA%7CChina+Wall+Halls+Creek+WA"]
+        ]
+      },
+      {
+        day: "Day 5",
+        date: "7 April",
+        destination: "Broome",
+        search: "Discovery Parks Broome WA",
+        routeEmbed: "https://maps.google.com/maps?q=Mary+Pool+WA+to+Broome+WA&z=6&output=embed",
+        routeCaption: "Drive west to Broome with a town stop in Derby on the way.",
+        routeLabel: "Mary Pool to Broome",
+        summary: "Drive toward Broome, stop in Derby for lunch and a look around town, then check in for two nights in Broome.",
+        tags: ["6 hours", "2 nights", "Derby stop"],
+        links: [
+          ["Drive Mary Pool to Broome", "https://www.google.com/maps/dir/?api=1&origin=Mary+Pool+WA&destination=Discovery+Parks+Broome+WA&travelmode=driving&waypoints=Derby+WA"]
+        ]
+      },
+      {
+        day: "Day 6",
+        date: "8 April",
+        destination: "Broome sights",
+        search: "Cable Beach Broome WA",
+        routeEmbed: "https://maps.google.com/maps?q=Broome+WA&z=11&output=embed",
+        routeCaption: "Local sightseeing around Broome, including Cable Beach, Gantheaume Point and Roebuck Bay.",
+        routeLabel: "Broome local day",
+        summary: "Explore Broome including Cable Beach, Gantheaume Point, Jetty, Japanese Cemetery, Town Beach and Roebuck Bay Lookout.",
+        tags: ["Beach day", "Town sightseeing"],
+        links: [
+          ["Broome sightseeing loop", "https://www.google.com/maps/dir/?api=1&origin=Cable+Beach+Broome+WA&destination=Roebuck+Bay+Lookout+Broome+WA&travelmode=driving&waypoints=Gantheaume+Point+WA%7CBroome+Jetty+WA%7CJapanese+Cemetery+Broome+WA%7CTown+Beach+Broome+WA"]
+        ]
+      },
+      {
+        day: "Day 7",
+        date: "9 April",
+        destination: "Port Hedland via Eighty Mile Beach",
+        search: "Port Hedland WA",
+        routeEmbed: "https://maps.google.com/maps?q=Broome+WA+to+Port+Hedland+WA&z=6&output=embed",
+        routeCaption: "Southbound coastal drive with a lunch stop at Eighty Mile Beach before reaching Port Hedland.",
+        routeLabel: "Broome to Port Hedland",
+        summary: "Leave Broome, stop at Eighty Mile Beach for lunch, then continue south to Port Hedland.",
+        tags: ["Transit day", "Lunch stop"],
+        links: [
+          ["Drive Broome to Port Hedland", "https://www.google.com/maps/dir/?api=1&origin=Broome+WA&destination=Port+Hedland+WA&travelmode=driving&waypoints=Eighty+Mile+Beach+WA"]
+        ]
+      },
+      {
+        day: "Day 8",
+        date: "10 April",
+        destination: "Karijini National Park",
+        search: "Karijini National Park WA",
+        routeEmbed: "https://maps.google.com/maps?q=Port+Hedland+WA+to+Karijini+National+Park+WA&z=7&output=embed",
+        routeCaption: "Turn inland from the coast to Karijini for the Dale Gorge loop walk.",
+        routeLabel: "Port Hedland to Karijini",
+        summary: "Drive inland to Karijini National Park and do the Dale Gorge Loop Walk, about 4.2 km.",
+        tags: ["National park", "4.2 km walk", "Booking needed"],
+        links: [
+          ["Drive Port Hedland to Karijini", "https://www.google.com/maps/dir/?api=1&origin=Port+Hedland+WA&destination=Karijini+National+Park+WA&travelmode=driving"],
+          ["Karijini booking site", "https://bookings.karijiniecoretreat.com.au/robotChallenge.html"]
+        ]
+      },
+      {
+        day: "Day 9",
+        date: "11 April",
+        destination: "Point Samson",
+        search: "Point Samson WA",
+        routeEmbed: "https://maps.google.com/maps?q=Karijini+National+Park+WA+to+Point+Samson+WA&z=7&output=embed",
+        routeCaption: "Morning departure from Karijini back toward the coast at Point Samson.",
+        routeLabel: "Karijini to Point Samson",
+        summary: "Morning departure from Karijini and drive to Point Samson for the night.",
+        tags: ["Coast", "Booked stay"],
+        links: [
+          ["Drive Karijini to Point Samson", "https://www.google.com/maps/dir/?api=1&origin=Karijini+National+Park+WA&destination=Point+Samson+WA&travelmode=driving"]
+        ]
+      },
+      {
+        day: "Day 10",
+        date: "12 April",
+        destination: "Coral Bay",
+        search: "Coral Bay WA",
+        routeEmbed: "https://maps.google.com/maps?q=Point+Samson+WA+to+Coral+Bay+WA&z=6&output=embed",
+        routeCaption: "A long coastal leg south to Coral Bay for a two-night stay.",
+        routeLabel: "Point Samson to Coral Bay",
+        summary: "Drive from Point Samson to Coral Bay and find a place to stay for two nights.",
+        tags: ["2 nights", "Accommodation pending"],
+        links: [
+          ["Drive Point Samson to Coral Bay", "https://www.google.com/maps/dir/?api=1&origin=Point+Samson+WA&destination=Coral+Bay+WA&travelmode=driving"]
+        ]
+      },
+      {
+        day: "Day 11",
+        date: "13 April",
+        destination: "Coral Bay snorkelling",
+        search: "Coral Bay WA",
+        routeEmbed: "https://maps.google.com/maps?q=Coral+Bay+WA&z=12&output=embed",
+        routeCaption: "Coral Bay rest and snorkelling day, with the water activity still needing a booking.",
+        routeLabel: "Coral Bay local day",
+        summary: "Snorkelling day in Coral Bay. The plan notes that the excursion still needs to be booked.",
+        tags: ["Snorkelling", "Booking needed"],
+        links: [
+          ["Open Coral Bay", "https://www.google.com/maps/search/?api=1&query=Coral+Bay+WA"]
+        ]
+      },
+      {
+        day: "Day 12",
+        date: "14 April",
+        destination: "Monkey Mia",
+        search: "Monkey Mia WA",
+        routeEmbed: "https://maps.google.com/maps?q=Coral+Bay+WA+to+Monkey+Mia+WA&z=6&output=embed",
+        routeCaption: "Continue south from Coral Bay to Monkey Mia for another two-night stop.",
+        routeLabel: "Coral Bay to Monkey Mia",
+        summary: "Drive from Coral Bay to Monkey Mia and find accommodation for two nights.",
+        tags: ["2 nights", "Accommodation pending"],
+        links: [
+          ["Drive Coral Bay to Monkey Mia", "https://www.google.com/maps/dir/?api=1&origin=Coral+Bay+WA&destination=Monkey+Mia+WA&travelmode=driving"]
+        ]
+      },
+      {
+        day: "Day 13",
+        date: "15 April",
+        destination: "Monkey Mia and Shark Bay",
+        search: "Shark Bay WA",
+        routeEmbed: "https://maps.google.com/maps?q=Monkey+Mia+WA&z=11&output=embed",
+        routeCaption: "Local Shark Bay and Monkey Mia excursion day.",
+        routeLabel: "Monkey Mia local day",
+        summary: "Excursion day around Monkey Mia and Shark Bay. The trip plan notes that this tour still needs a booking.",
+        tags: ["Excursion", "Booking needed"],
+        links: [
+          ["Open Monkey Mia", "https://www.google.com/maps/search/?api=1&query=Monkey+Mia+WA"]
+        ]
+      },
+      {
+        day: "Day 14",
+        date: "16 April",
+        destination: "Port Gregory",
+        search: "Port Gregory WA",
+        routeEmbed: "https://maps.google.com/maps?q=Monkey+Mia+WA+to+Port+Gregory+WA&z=6&output=embed",
+        routeCaption: "Early departure from Monkey Mia to Port Gregory to catch the pink lake at the best time of day.",
+        routeLabel: "Monkey Mia to Port Gregory",
+        summary: "Leave Monkey Mia early and aim to reach Port Gregory by around noon to catch the pink lake colours. Overnight booking still needed.",
+        tags: ["Pink lake", "Morning drive", "Booking needed"],
+        links: [
+          ["Drive Monkey Mia to Port Gregory", "https://www.google.com/maps/dir/?api=1&origin=Monkey+Mia+WA&destination=Port+Gregory+WA&travelmode=driving"],
+          ["Port Gregory Caravan Park", "https://portgregorycaravanpark.com.au/"]
+        ]
+      },
+      {
+        day: "Day 15",
+        date: "17 April",
+        destination: "Swan Valley",
+        search: "Discovery Parks Swan Valley WA",
+        routeEmbed: "https://maps.google.com/maps?q=Port+Gregory+WA+to+Discovery+Parks+Swan+Valley+WA&z=7&output=embed",
+        routeCaption: "Wine-region day heading toward Perth, ending at Swan Valley.",
+        routeLabel: "Port Gregory to Swan Valley",
+        summary: "Winery day in Swan Valley with bookings still to arrange. Suggested overnight stop is Discovery Parks Swan Valley.",
+        tags: ["Wineries", "Booking needed"],
+        links: [
+          ["Drive Port Gregory to Swan Valley", "https://www.google.com/maps/dir/?api=1&origin=Port+Gregory+WA&destination=Discovery+Parks+Swan+Valley+WA&travelmode=driving"]
+        ]
+      },
+      {
+        day: "Day 16",
+        date: "18 April",
+        destination: "Perth",
+        search: "16 Aitken Way Kewdale Perth WA",
+        routeEmbed: "https://maps.google.com/maps?q=Discovery+Parks+Swan+Valley+WA+to+16+Aitken+Way+Kewdale+Perth+WA&z=10&output=embed",
+        routeCaption: "Final leg to Kewdale for camper return, then into Perth for the last night.",
+        routeLabel: "Swan Valley to Perth",
+        summary: "Return the camper at 16 Aitken Way, Kewdale, then continue into Perth and find the final overnight stay.",
+        tags: ["Camper return", "Perth stay pending"],
+        links: [
+          ["Drive Swan Valley to Kewdale", "https://www.google.com/maps/dir/?api=1&origin=Discovery+Parks+Swan+Valley+WA&destination=16+Aitken+Way+Kewdale+Perth+WA&travelmode=driving"],
+          ["Open Perth", "https://www.google.com/maps/search/?api=1&query=Perth+WA"]
+        ]
+      }
+    ];
+
+    const galleryImages = [
+      ["extracted_docx/word/media/image1.png", "Itinerary photo 1 from the trip document"],
+      ["extracted_docx/word/media/image2.png", "Itinerary photo 2 from the trip document"],
+      ["extracted_docx/word/media/image3.png", "Itinerary photo 3 from the trip document"],
+      ["extracted_docx/word/media/image4.png", "Itinerary photo 4 from the trip document"],
+      ["extracted_docx/word/media/image5.png", "Itinerary photo 5 from the trip document"],
+      ["extracted_docx/word/media/image6.png", "Itinerary photo 6 from the trip document"],
+      ["extracted_docx/word/media/image7.png", "Itinerary photo 7 from the trip document"],
+      ["extracted_docx/word/media/image8.png", "Itinerary photo 8 from the trip document"],
+      ["extracted_docx/word/media/image9.png", "Itinerary photo 9 from the trip document"],
+      ["extracted_docx/word/media/image10.png", "Itinerary photo 10 from the trip document"]
+    ];
+
+    const cards = document.getElementById("cards");
+    const routeList = document.getElementById("routeList");
+    const routeMap = document.getElementById("routeMap");
+    const routeCaption = document.getElementById("routeCaption");
+    const gallery = document.getElementById("gallery");
+
+    const routeButtons = [];
+
+    function buildEmbedDirectionsUrl(directionsUrl) {
+      const url = new URL(directionsUrl);
+      const origin = url.searchParams.get("origin");
+      const destination = url.searchParams.get("destination");
+      const waypoints = url.searchParams.get("waypoints");
+      const travelMode = url.searchParams.get("travelmode") || "driving";
+      const embedUrl = new URL("https://www.google.com/maps/embed/v1/directions");
+
+      embedUrl.searchParams.set("key", googleMapsApiKey);
+      if (origin) {
+        embedUrl.searchParams.set("origin", origin.replace(/\+/g, " "));
+      }
+      if (destination) {
+        embedUrl.searchParams.set("destination", destination.replace(/\+/g, " "));
+      }
+      if (waypoints) {
+        embedUrl.searchParams.set("waypoints", waypoints.replace(/\+/g, " "));
+      }
+      embedUrl.searchParams.set("mode", travelMode);
+
+      return embedUrl.toString();
+    }
+
+    function setRoute(item, button) {
+      const directionsLink = item.links.find(([, href]) => href.includes("/maps/dir/"));
+      const routeUrl = directionsLink ? directionsLink[1] : fullRouteUrl;
+      routeMap.src = buildEmbedDirectionsUrl(routeUrl);
+      routeCaption.textContent = item.routeCaption;
+
+      for (const current of routeButtons) {
+        current.classList.remove("active");
+      }
+
+      if (button) {
+        button.classList.add("active");
+      }
+    }
+
+    days.forEach((item, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "route-item";
+      button.innerHTML = `
+        <strong>${item.day} • ${item.date}</strong>
+        <span>${item.routeLabel}</span>
+      `;
+
+      button.addEventListener("click", () => setRoute(item, button));
+      routeList.appendChild(button);
+      routeButtons.push(button);
+
+      if (index === 0) {
+        button.classList.add("active");
+      }
+    });
+
+    for (const item of days) {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const tags = item.tags.map(tag => `<span class="tag">${tag}</span>`).join("");
+      const links = item.links.map(([label, href]) =>
+        `<a class="button secondary" target="_blank" rel="noreferrer" href="${href}">${label}</a>`
+      ).join("");
+
+      card.innerHTML = `
+        <div class="card-header">
+          <p class="day">${item.day}</p>
+          <p class="date">${item.date}</p>
+        </div>
+        <h3 class="destination">${item.destination}</h3>
+        <p class="summary">${item.summary}</p>
+        <div class="tags">${tags}</div>
+        <iframe
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.google.com/maps?q=${encodeURIComponent(item.search)}&z=8&output=embed"
+          title="${item.destination} map">
+        </iframe>
+        <div class="links">${links}</div>
+      `;
+
+      cards.appendChild(card);
+    }
+
+    for (const [src, caption] of galleryImages) {
+      const figure = document.createElement("figure");
+      figure.innerHTML = `
+        <img loading="lazy" src="${src}" alt="${caption}">
+        <figcaption>${caption}</figcaption>
+      `;
+      gallery.appendChild(figure);
+    }
+
+    routeMap.src = buildEmbedDirectionsUrl(fullRouteUrl);
+  </script>
+</body>
+</html>
